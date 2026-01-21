@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>歯科開業事業計画書作成ツール</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                        <rect width="40" height="40" rx="8" fill="url(#logoGrad)"/>
+                        <path d="M12 28V12h4l4 10 4-10h4v16h-3V17l-4 11h-2l-4-11v11h-3z" fill="white"/>
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0" y1="0" x2="40" y2="40">
+                                <stop stop-color="#1e3a5f"/>
+                                <stop offset="1" stop-color="#0d7377"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="logo-text">
+                        <h1>歯科開業事業計画書</h1>
+                        <span>Business Plan Generator</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="saveProject()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        保存
+                    </button>
+                    <button class="btn btn-secondary" onclick="loadProject()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        読込
+                    </button>
+                    <button class="btn btn-primary" onclick="exportToExcel()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                            <polyline points="10 9 9 9 8 9"/>
+                        </svg>
+                        Excel出力
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="dashboard">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"/>
+                        <rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/>
+                        <rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    ダッシュボード
+                </button>
+                <button class="nav-tab" data-tab="premise">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    前提条件
+                </button>
+                <button class="nav-tab" data-tab="investment">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"/>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                    投資予算
+                </button>
+                <button class="nav-tab" data-tab="revenue">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="20" x2="18" y2="10"/>
+                        <line x1="12" y1="20" x2="12" y2="4"/>
+                        <line x1="6" y1="20" x2="6" y2="14"/>
+                    </svg>
+                    収支計画設定
+                </button>
+                <button class="nav-tab" data-tab="results">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
+                        <path d="M22 12A10 10 0 0 0 12 2v10z"/>
+                    </svg>
+                    計算結果
+                </button>
+                <button class="nav-tab" data-tab="charts">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                    グラフ
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Tab -->
+            <section id="tab-dashboard" class="tab-content active">
+                <div class="dashboard-grid">
+                    <div class="card summary-card">
+                        <div class="card-header">
+                            <h3>投資総額</h3>
+                            <span class="badge badge-info">概要</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="summary-value" id="summary-total-investment">¥0</div>
+                            <div class="summary-breakdown">
+                                <div class="breakdown-item">
+                                    <span>設備投資</span>
+                                    <span id="summary-equipment">¥0</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span>開業費用</span>
+                                    <span id="summary-opening">¥0</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span>運転資金</span>
+                                    <span id="summary-working-capital">¥0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card summary-card">
+                        <div class="card-header">
+                            <h3>資金調達</h3>
+                            <span class="badge badge-success">調達</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="summary-value" id="summary-total-funding">¥0</div>
+                            <div class="summary-breakdown">
+                                <div class="breakdown-item">
+                                    <span>設備資金借入</span>
+                                    <span id="summary-equipment-loan">¥0</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span>運転資金借入</span>
+                                    <span id="summary-working-loan">¥0</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span>自己資金</span>
+                                    <span id="summary-equity">¥0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card summary-card">
+                        <div class="card-header">
+                            <h3>初年度予測</h3>
+                            <span class="badge badge-warning">予測</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="summary-breakdown large">
+                                <div class="breakdown-item">
+                                    <span>売上高</span>
+                                    <span id="summary-year1-revenue">¥0</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span>経常利益</span>
+                                    <span id="summary-year1-profit">¥0</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span>利益率</span>
+                                    <span id="summary-year1-margin">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card summary-card">
+                        <div class="card-header">
+                            <h3>資金繰り状況</h3>
+                            <span class="badge" id="cash-status-badge">確認中</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="summary-breakdown large">
+                                <div class="breakdown-item">
+                                    <span>最小キャッシュ残高</span>
+                                    <span id="summary-min-cash">¥0</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span>発生月</span>
+                                    <span id="summary-min-cash-month">-</span>
+                                </div>
+                            </div>
+                            <div id="cash-warning" class="warning-box hidden">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                    <line x1="12" y1="9" x2="12" y2="13"/>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                                </svg>
+                                <span id="cash-warning-text"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card chart-card span-2">
+                        <div class="card-header">
+                            <h3>月次キャッシュ残高推移（5年間）</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="dashboard-cash-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card chart-card span-2">
+                        <div class="card-header">
+                            <h3>月次売上・利益推移（5年間）</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="dashboard-revenue-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Premise Conditions Tab -->
+            <section id="tab-premise" class="tab-content">
+                <div class="form-container">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>基本情報</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="clinicType">診療科目</label>
+                                    <select id="clinicType" onchange="updateClinicType()">
+                                        <option value="general">一般歯科</option>
+                                        <option value="ortho">矯正歯科</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="businessStartYear">事業開始年</label>
+                                    <input type="number" id="businessStartYear" value="2026" min="2024" max="2040">
+                                </div>
+                                <div class="form-group">
+                                    <label for="businessStartMonth">事業開始月</label>
+                                    <select id="businessStartMonth">
+                                        <option value="1">1月</option>
+                                        <option value="2">2月</option>
+                                        <option value="3">3月</option>
+                                        <option value="4" selected>4月</option>
+                                        <option value="5">5月</option>
+                                        <option value="6">6月</option>
+                                        <option value="7">7月</option>
+                                        <option value="8">8月</option>
+                                        <option value="9">9月</option>
+                                        <option value="10">10月</option>
+                                        <option value="11">11月</option>
+                                        <option value="12">12月</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>診療時間設定</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="schedule-grid">
+                                <div class="schedule-header">
+                                    <span></span>
+                                    <span>月</span>
+                                    <span>火</span>
+                                    <span>水</span>
+                                    <span>木</span>
+                                    <span>金</span>
+                                    <span>土</span>
+                                    <span>日</span>
+                                    <span>祝</span>
+                                </div>
+                                <div class="schedule-row">
+                                    <span>午前</span>
+                                    <label><input type="checkbox" id="schedule-mon-am" checked></label>
+                                    <label><input type="checkbox" id="schedule-tue-am" checked></label>
+                                    <label><input type="checkbox" id="schedule-wed-am" checked></label>
+                                    <label><input type="checkbox" id="schedule-thu-am" checked></label>
+                                    <label><input type="checkbox" id="schedule-fri-am" checked></label>
+                                    <label><input type="checkbox" id="schedule-sat-am" checked></label>
+                                    <label><input type="checkbox" id="schedule-sun-am"></label>
+                                    <label><input type="checkbox" id="schedule-hol-am"></label>
+                                </div>
+                                <div class="schedule-row">
+                                    <span>午後</span>
+                                    <label><input type="checkbox" id="schedule-mon-pm" checked></label>
+                                    <label><input type="checkbox" id="schedule-tue-pm" checked></label>
+                                    <label><input type="checkbox" id="schedule-wed-pm" checked></label>
+                                    <label><input type="checkbox" id="schedule-thu-pm"></label>
+                                    <label><input type="checkbox" id="schedule-fri-pm" checked></label>
+                                    <label><input type="checkbox" id="schedule-sat-pm"></label>
+                                    <label><input type="checkbox" id="schedule-sun-pm"></label>
+                                    <label><input type="checkbox" id="schedule-hol-pm"></label>
+                                </div>
+                            </div>
+                            <div class="form-grid mt-4">
+                                <div class="form-group">
+                                    <label for="regularHolidays">定休日数/月</label>
+                                    <input type="number" id="regularHolidays" value="1" min="0" max="10">
+                                </div>
+                                <div class="form-group">
+                                    <label for="yearEndHolidays">年末年始休診日数</label>
+                                    <input type="number" id="yearEndHolidays" value="5" min="0" max="15">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>借入条件</h3>
+                        </div>
+                        <div class="card-body">
+                            <h4 class="section-title">設備資金借入</h4>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="equipmentLoanAmount">借入額（万円）</label>
+                                    <input type="number" id="equipmentLoanAmount" value="6000" step="100">
+                                </div>
+                                <div class="form-group">
+                                    <label for="equipmentLoanRate">金利（%）</label>
+                                    <input type="number" id="equipmentLoanRate" value="1.8" step="0.1" min="0" max="10">
+                                </div>
+                                <div class="form-group">
+                                    <label for="equipmentLoanDeferment">据置期間（月）</label>
+                                    <input type="number" id="equipmentLoanDeferment" value="6" min="0" max="36">
+                                </div>
+                                <div class="form-group">
+                                    <label for="equipmentLoanYears">返済年数</label>
+                                    <input type="number" id="equipmentLoanYears" value="15" min="1" max="30">
+                                </div>
+                            </div>
+
+                            <h4 class="section-title mt-4">運転資金借入</h4>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="workingLoanAmount">借入額（万円）</label>
+                                    <input type="number" id="workingLoanAmount" value="2000" step="100">
+                                </div>
+                                <div class="form-group">
+                                    <label for="workingLoanRate">金利（%）</label>
+                                    <input type="number" id="workingLoanRate" value="1.8" step="0.1" min="0" max="10">
+                                </div>
+                                <div class="form-group">
+                                    <label for="workingLoanDeferment">据置期間（月）</label>
+                                    <input type="number" id="workingLoanDeferment" value="6" min="0" max="36">
+                                </div>
+                                <div class="form-group">
+                                    <label for="workingLoanYears">返済年数</label>
+                                    <input type="number" id="workingLoanYears" value="7" min="1" max="30">
+                                </div>
+                            </div>
+
+                            <div class="form-group mt-4">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="hasRelativeLoan" onchange="toggleRelativeLoan()">
+                                    親族借入を追加
+                                </label>
+                            </div>
+                            <div id="relativeLoanSection" class="hidden">
+                                <h4 class="section-title">親族借入</h4>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="relativeLoanAmount">借入額（万円）</label>
+                                        <input type="number" id="relativeLoanAmount" value="0" step="100">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="relativeLoanRate">金利（%）</label>
+                                        <input type="number" id="relativeLoanRate" value="0" step="0.1" min="0" max="10">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="relativeLoanDeferment">据置期間（月）</label>
+                                        <input type="number" id="relativeLoanDeferment" value="12" min="0" max="36">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="relativeLoanYears">返済年数</label>
+                                        <input type="number" id="relativeLoanYears" value="10" min="1" max="30">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>自己資金</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="equityCapital">自己資金（万円）</label>
+                                    <input type="number" id="equityCapital" value="1000" step="100">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Investment Budget Tab -->
+            <section id="tab-investment" class="tab-content">
+                <div class="form-container">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>開業形態・賃料設定</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="openingType">開業形態</label>
+                                    <select id="openingType" onchange="updateOpeningType()">
+                                        <option value="tenant">テナント</option>
+                                        <option value="land">土地購入</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="floorSpace">床面積（坪）</label>
+                                    <input type="number" id="floorSpace" value="30" min="10" max="200">
+                                </div>
+                                <div class="form-group" id="rentPerTsuboGroup">
+                                    <label for="rentPerTsubo">坪単価（円/坪）</label>
+                                    <input type="number" id="rentPerTsubo" value="23000" min="5000" max="100000" step="1000">
+                                </div>
+                            </div>
+                            <div class="calculated-rent" id="calculatedRentDisplay">
+                                月額賃料: <strong id="monthlyRent">¥690,000</strong>（税込: <strong id="monthlyRentTax">¥759,000</strong>）
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 建物附属設備 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>建物附属設備</h3>
+                            <button class="btn btn-sm" onclick="addInvestmentItem('buildingEquipment')">+ 項目追加</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="investment-table-container">
+                                <table class="investment-table" id="buildingEquipment-table">
+                                    <thead>
+                                        <tr>
+                                            <th>内容</th>
+                                            <th>融資</th>
+                                            <th>資産計上</th>
+                                            <th>単価</th>
+                                            <th>数量</th>
+                                            <th>単位</th>
+                                            <th>税込金額</th>
+                                            <th>耐用年数</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="buildingEquipment-body">
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="total-row">
+                                            <td colspan="6">小計</td>
+                                            <td id="buildingEquipment-total">¥0</td>
+                                            <td colspan="2"></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 医療用機械備品 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>医療用機械備品</h3>
+                            <button class="btn btn-sm" onclick="addInvestmentItem('medicalEquipment')">+ 項目追加</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="investment-table-container">
+                                <table class="investment-table" id="medicalEquipment-table">
+                                    <thead>
+                                        <tr>
+                                            <th>内容</th>
+                                            <th>融資</th>
+                                            <th>資産計上</th>
+                                            <th>単価</th>
+                                            <th>数量</th>
+                                            <th>単位</th>
+                                            <th>税込金額</th>
+                                            <th>耐用年数</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="medicalEquipment-body">
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="total-row">
+                                            <td colspan="6">小計</td>
+                                            <td id="medicalEquipment-total">¥0</td>
+                                            <td colspan="2"></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- その他機械備品 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>その他機械備品</h3>
+                            <button class="btn btn-sm" onclick="addInvestmentItem('otherEquipment')">+ 項目追加</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="investment-table-container">
+                                <table class="investment-table" id="otherEquipment-table">
+                                    <thead>
+                                        <tr>
+                                            <th>内容</th>
+                                            <th>融資</th>
+                                            <th>資産計上</th>
+                                            <th>単価</th>
+                                            <th>数量</th>
+                                            <th>単位</th>
+                                            <th>税込金額</th>
+                                            <th>耐用年数</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="otherEquipment-body">
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="total-row">
+                                            <td colspan="6">小計</td>
+                                            <td id="otherEquipment-total">¥0</td>
+                                            <td colspan="2"></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ソフトウェア・無形固定資産 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>ソフトウェア・無形固定資産</h3>
+                            <button class="btn btn-sm" onclick="addInvestmentItem('software')">+ 項目追加</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="investment-table-container">
+                                <table class="investment-table" id="software-table">
+                                    <thead>
+                                        <tr>
+                                            <th>内容</th>
+                                            <th>融資</th>
+                                            <th>資産計上</th>
+                                            <th>単価</th>
+                                            <th>数量</th>
+                                            <th>単位</th>
+                                            <th>税込金額</th>
+                                            <th>耐用年数</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="software-body">
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="total-row">
+                                            <td colspan="6">小計</td>
+                                            <td id="software-total">¥0</td>
+                                            <td colspan="2"></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 保証金・敷金 -->
+                    <div class="card" id="depositsCard">
+                        <div class="card-header">
+                            <h3>保証金・敷金</h3>
+                            <button class="btn btn-sm" onclick="addInvestmentItem('deposits')">+ 項目追加</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="investment-table-container">
+                                <table class="investment-table" id="deposits-table">
+                                    <thead>
+                                        <tr>
+                                            <th>内容</th>
+                                            <th>融資</th>
+                                            <th>資産計上</th>
+                                            <th>単価</th>
+                                            <th>数量</th>
+                                            <th>単位</th>
+                                            <th>税込金額</th>
+                                            <th>耐用年数</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="deposits-body">
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="total-row">
+                                            <td colspan="6">小計</td>
+                                            <td id="deposits-total">¥0</td>
+                                            <td colspan="2"></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 開業費用 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>開業費用</h3>
+                            <button class="btn btn-sm" onclick="addInvestmentItem('openingExpenses')">+ 項目追加</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="investment-table-container">
+                                <table class="investment-table" id="openingExpenses-table">
+                                    <thead>
+                                        <tr>
+                                            <th>内容</th>
+                                            <th>融資</th>
+                                            <th>資産計上</th>
+                                            <th>単価</th>
+                                            <th>数量</th>
+                                            <th>単位</th>
+                                            <th>税込金額</th>
+                                            <th>耐用年数</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="openingExpenses-body">
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="total-row">
+                                            <td colspan="6">小計</td>
+                                            <td id="openingExpenses-total">¥0</td>
+                                            <td colspan="2"></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 運転資金 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>運転資金</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="workingCapitalAmount">運転資金（万円）</label>
+                                    <input type="number" id="workingCapitalAmount" value="2320" step="100">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 投資総額サマリー -->
+                    <div class="card summary-card-large">
+                        <div class="card-header">
+                            <h3>投資総額</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="investment-summary">
+                                <div class="summary-row">
+                                    <span>設備投資合計</span>
+                                    <span id="total-equipment-investment">¥0</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>開業費用合計</span>
+                                    <span id="total-opening-expenses">¥0</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>運転資金</span>
+                                    <span id="total-working-capital">¥0</span>
+                                </div>
+                                <div class="summary-row total">
+                                    <span>投資総額</span>
+                                    <span id="grand-total-investment">¥0</span>
+                                </div>
+                                <hr>
+                                <div class="summary-row">
+                                    <span>融資対象額</span>
+                                    <span id="total-loan-target">¥0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Revenue Settings Tab -->
+            <section id="tab-revenue" class="tab-content">
+                <div class="form-container">
+                    <!-- 売上条件（一般歯科） -->
+                    <div class="card" id="generalRevenueCard">
+                        <div class="card-header">
+                            <h3>売上条件（一般歯科）</h3>
+                        </div>
+                        <div class="card-body">
+                            <h4 class="section-title">保険診療</h4>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="insuranceDailyPatients">1日の保険患者数（開業時）</label>
+                                    <input type="number" id="insuranceDailyPatients" value="10" min="1" max="100">
+                                </div>
+                                <div class="form-group">
+                                    <label for="insuranceUnitPrice">保険診療単価（円）</label>
+                                    <input type="number" id="insuranceUnitPrice" value="7000" min="1000" max="50000" step="100">
+                                </div>
+                                <div class="form-group">
+                                    <label for="patientLimit">患者数上限/日</label>
+                                    <input type="number" id="patientLimit" value="40" min="5" max="100">
+                                </div>
+                                <div class="form-group">
+                                    <label for="patientGrowthRate">患者数伸び率/月（人）</label>
+                                    <input type="number" id="patientGrowthRate" value="1" min="0" max="10" step="0.5">
+                                </div>
+                            </div>
+                            <h4 class="section-title mt-4">自費診療</h4>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="selfPayRatio">自費割合（%）</label>
+                                    <input type="number" id="selfPayRatio" value="20" min="0" max="90" step="5">
+                                </div>
+                                <div class="form-group">
+                                    <label for="selfPayUnitPrice">自費診療単価（円）</label>
+                                    <input type="number" id="selfPayUnitPrice" value="100000" min="10000" max="1000000" step="10000">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 売上条件（矯正歯科） -->
+                    <div class="card hidden" id="orthoRevenueCard">
+                        <div class="card-header">
+                            <h3>売上条件（矯正歯科）</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="generalOrthoPrice">一般矯正単価（円）</label>
+                                    <input type="number" id="generalOrthoPrice" value="990000" step="10000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="generalOrthoCount">一般矯正件数/月</label>
+                                    <input type="number" id="generalOrthoCount" value="2" min="0" max="50">
+                                </div>
+                                <div class="form-group">
+                                    <label for="childOrthoPrice">小児矯正単価（円）</label>
+                                    <input type="number" id="childOrthoPrice" value="550000" step="10000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="childOrthoCount">小児矯正件数/月</label>
+                                    <input type="number" id="childOrthoCount" value="3" min="0" max="50">
+                                </div>
+                                <div class="form-group">
+                                    <label for="invisalignPrice">インビザ矯正単価（円）</label>
+                                    <input type="number" id="invisalignPrice" value="1100000" step="10000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="invisalignCount">インビザ矯正件数/月</label>
+                                    <input type="number" id="invisalignCount" value="1" min="0" max="50">
+                                </div>
+                                <div class="form-group">
+                                    <label for="lingualOrthoPrice">リンガル矯正単価（円）</label>
+                                    <input type="number" id="lingualOrthoPrice" value="1430000" step="10000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="lingualOrthoCount">リンガル矯正件数/月</label>
+                                    <input type="number" id="lingualOrthoCount" value="0" min="0" max="50">
+                                </div>
+                                <div class="form-group">
+                                    <label for="adjustmentFee">調整料（円）</label>
+                                    <input type="number" id="adjustmentFee" value="5500" step="500">
+                                </div>
+                                <div class="form-group">
+                                    <label for="adjustmentCount">調整件数/月</label>
+                                    <input type="number" id="adjustmentCount" value="20" min="0" max="200">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 原価率 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>診療材料費・技工料率</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-grid" id="generalCostRates">
+                                <div class="form-group">
+                                    <label for="insuranceMaterialRate">保険診療（%）</label>
+                                    <input type="number" id="insuranceMaterialRate" value="15" min="0" max="50" step="1">
+                                </div>
+                                <div class="form-group">
+                                    <label for="selfPayMaterialRate">自費診療（%）</label>
+                                    <input type="number" id="selfPayMaterialRate" value="20" min="0" max="50" step="1">
+                                </div>
+                            </div>
+                            <div class="form-grid hidden" id="orthoCostRates">
+                                <div class="form-group">
+                                    <label for="generalOrthoMaterialRate">一般矯正（%）</label>
+                                    <input type="number" id="generalOrthoMaterialRate" value="10" min="0" max="50" step="1">
+                                </div>
+                                <div class="form-group">
+                                    <label for="childOrthoMaterialRate">小児矯正（%）</label>
+                                    <input type="number" id="childOrthoMaterialRate" value="10" min="0" max="50" step="1">
+                                </div>
+                                <div class="form-group">
+                                    <label for="invisalignMaterialRate">インビザ矯正（%）</label>
+                                    <input type="number" id="invisalignMaterialRate" value="30" min="0" max="50" step="1">
+                                </div>
+                                <div class="form-group">
+                                    <label for="lingualOrthoMaterialRate">リンガル矯正（%）</label>
+                                    <input type="number" id="lingualOrthoMaterialRate" value="30" min="0" max="50" step="1">
+                                </div>
+                                <div class="form-group">
+                                    <label for="adjustmentMaterialRate">調整料（%）</label>
+                                    <input type="number" id="adjustmentMaterialRate" value="20" min="0" max="50" step="1">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 人件費 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>人件費設定</h3>
+                        </div>
+                        <div class="card-body">
+                            <h4 class="section-title">歯科衛生士</h4>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="fullTimeDHSalary">常勤月給（円）</label>
+                                    <input type="number" id="fullTimeDHSalary" value="350000" step="10000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="fullTimeDHCount">常勤人数</label>
+                                    <input type="number" id="fullTimeDHCount" value="1" min="0" max="20">
+                                </div>
+                                <div class="form-group">
+                                    <label for="partTimeDHSalary">非常勤月給（円）</label>
+                                    <input type="number" id="partTimeDHSalary" value="175000" step="10000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="partTimeDHCount">非常勤人数</label>
+                                    <input type="number" id="partTimeDHCount" value="1" min="0" max="20">
+                                </div>
+                                <div class="form-group">
+                                    <label for="dhRaiseRate">昇給率（%/年）</label>
+                                    <input type="number" id="dhRaiseRate" value="1" min="0" max="10" step="0.5">
+                                </div>
+                            </div>
+
+                            <h4 class="section-title mt-4">医療事務・助手</h4>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="fullTimeStaffSalary">常勤月給（円）</label>
+                                    <input type="number" id="fullTimeStaffSalary" value="250000" step="10000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="fullTimeStaffCount">常勤人数</label>
+                                    <input type="number" id="fullTimeStaffCount" value="1" min="0" max="20">
+                                </div>
+                                <div class="form-group">
+                                    <label for="partTimeStaffSalary">非常勤月給（円）</label>
+                                    <input type="number" id="partTimeStaffSalary" value="125000" step="10000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="partTimeStaffCount">非常勤人数</label>
+                                    <input type="number" id="partTimeStaffCount" value="1" min="0" max="20">
+                                </div>
+                                <div class="form-group">
+                                    <label for="staffRaiseRate">昇給率（%/年）</label>
+                                    <input type="number" id="staffRaiseRate" value="1" min="0" max="10" step="0.5">
+                                </div>
+                            </div>
+
+                            <div class="form-group mt-4">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="hasDrEmployee" onchange="toggleDrEmployee()">
+                                    歯科医師を雇用する
+                                </label>
+                            </div>
+                            <div id="drEmployeeSection" class="hidden">
+                                <h4 class="section-title">歯科医師（勤務医）</h4>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="fullTimeDrSalary">常勤月給（円）</label>
+                                        <input type="number" id="fullTimeDrSalary" value="600000" step="10000">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="fullTimeDrCount">常勤人数</label>
+                                        <input type="number" id="fullTimeDrCount" value="0" min="0" max="10">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="partTimeDrSalary">非常勤月給（円）</label>
+                                        <input type="number" id="partTimeDrSalary" value="300000" step="10000">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="partTimeDrCount">非常勤人数</label>
+                                        <input type="number" id="partTimeDrCount" value="0" min="0" max="10">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="drRaiseRate">昇給率（%/年）</label>
+                                        <input type="number" id="drRaiseRate" value="1" min="0" max="10" step="0.5">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h4 class="section-title mt-4">法定福利費率</h4>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="socialInsuranceRate">社会保険率（%）</label>
+                                    <input type="number" id="socialInsuranceRate" value="15" min="10" max="20" step="0.5">
+                                </div>
+                                <div class="form-group">
+                                    <label for="laborInsuranceRate">労働保険率（%）</label>
+                                    <input type="number" id="laborInsuranceRate" value="1.25" min="0" max="5" step="0.05">
+                                </div>
+                                <div class="form-group">
+                                    <label for="bonusMonths">賞与（月数/年）</label>
+                                    <input type="number" id="bonusMonths" value="2" min="0" max="6" step="0.5">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 固定費 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>固定費設定</h3>
+                        </div>
+                        <div class="card-body">
+                            <h4 class="section-title">委託費</h4>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="taxAccountantFee">税理士（円/月）</label>
+                                    <input type="number" id="taxAccountantFee" value="55000" step="5000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="socialInsuranceExpertFee">社労士（円/月）</label>
+                                    <input type="number" id="socialInsuranceExpertFee" value="38500" step="5000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="receiptSystemLease">レセコンリース（円/月）</label>
+                                    <input type="number" id="receiptSystemLease" value="50000" step="5000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="reservationSystemFee">予約システム（円/月）</label>
+                                    <input type="number" id="reservationSystemFee" value="66000" step="5000">
+                                </div>
+                            </div>
+
+                            <h4 class="section-title mt-4">設備関係費</h4>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="parking">駐車場（円/月）</label>
+                                    <input type="number" id="parking" value="50000" step="5000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="breakRoom">休憩室（円/月）</label>
+                                    <input type="number" id="breakRoom" value="0" step="5000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="securityFee">セキュリティ（円/月）</label>
+                                    <input type="number" id="securityFee" value="20000" step="5000">
+                                </div>
+                            </div>
+
+                            <h4 class="section-title mt-4">経費</h4>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="researchFee">本代（円/月）</label>
+                                    <input type="number" id="researchFee" value="10000" step="1000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="trainingFee">研修費（円/月）</label>
+                                    <input type="number" id="trainingFee" value="10000" step="1000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="welfareFee">福利厚生費（円/月）</label>
+                                    <input type="number" id="welfareFee" value="10000" step="1000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="communicationFee">通信費（円/月）</label>
+                                    <input type="number" id="communicationFee" value="40000" step="5000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="hpMaintenanceFee">HP運用（円/月）</label>
+                                    <input type="number" id="hpMaintenanceFee" value="20000" step="5000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="printingFee">資材費（円/月）</label>
+                                    <input type="number" id="printingFee" value="5000" step="1000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="webAdFee">web広告（円/月）</label>
+                                    <input type="number" id="webAdFee" value="150000" step="10000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="consumablesFee">消耗品（円/月）</label>
+                                    <input type="number" id="consumablesFee" value="40000" step="5000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="utilityFee">水道光熱費（円/月）</label>
+                                    <input type="number" id="utilityFee" value="80000" step="5000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="fireInsurance">火災保険（円/月）</label>
+                                    <input type="number" id="fireInsurance" value="5000" step="1000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="liabilityInsurance">賠償保険（円/月）</label>
+                                    <input type="number" id="liabilityInsurance" value="5000" step="1000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="entertainmentFee">交際費（円/月）</label>
+                                    <input type="number" id="entertainmentFee" value="50000" step="5000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="giftFee">お中元・お歳暮（円/年）</label>
+                                    <input type="number" id="giftFee" value="100000" step="10000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="wasteFee">廃棄物処理（円/月）</label>
+                                    <input type="number" id="wasteFee" value="30000" step="5000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="ownerCommute">先生交通費（円/月）</label>
+                                    <input type="number" id="ownerCommute" value="20000" step="5000">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 事業主貸 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>事業主貸（生活費等）</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="ownerDrawing">事業主貸（円/月）</label>
+                                    <input type="number" id="ownerDrawing" value="800000" step="50000">
+                                </div>
+                            </div>
+                            <p class="help-text">院長の生活費として毎月引き出す金額を設定してください。</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Tab -->
+            <section id="tab-results" class="tab-content">
+                <div class="results-container">
+                    <div class="results-controls">
+                        <div class="view-toggle">
+                            <button class="view-btn active" data-view="monthly" onclick="switchResultsView('monthly')">月次</button>
+                            <button class="view-btn" data-view="yearly" onclick="switchResultsView('yearly')">年次</button>
+                        </div>
+                        <div class="year-selector">
+                            <label for="displayYear">表示年:</label>
+                            <select id="displayYear" onchange="updateResultsDisplay()">
+                                <option value="1">1年目</option>
+                                <option value="2">2年目</option>
+                                <option value="3">3年目</option>
+                                <option value="4">4年目</option>
+                                <option value="5">5年目</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="calculateAll()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="16 3 21 3 21 8"/>
+                                <line x1="4" y1="20" x2="21" y2="3"/>
+                                <polyline points="21 16 21 21 16 21"/>
+                                <line x1="15" y1="15" x2="21" y2="21"/>
+                                <line x1="4" y1="4" x2="9" y2="9"/>
+                            </svg>
+                            再計算
+                        </button>
+                    </div>
+
+                    <!-- 収支計画表 -->
+                    <div class="card results-card">
+                        <div class="card-header">
+                            <h3>収支計画</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="results-table-container">
+                                <table class="results-table" id="income-statement-table">
+                                    <thead id="income-statement-header">
+                                    </thead>
+                                    <tbody id="income-statement-body">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 借入計画 -->
+                    <div class="card results-card">
+                        <div class="card-header">
+                            <h3>借入計画</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="results-table-container">
+                                <table class="results-table" id="loan-schedule-table">
+                                    <thead id="loan-schedule-header">
+                                    </thead>
+                                    <tbody id="loan-schedule-body">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 減価償却費 -->
+                    <div class="card results-card">
+                        <div class="card-header">
+                            <h3>減価償却費</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="results-table-container">
+                                <table class="results-table" id="depreciation-table">
+                                    <thead id="depreciation-header">
+                                    </thead>
+                                    <tbody id="depreciation-body">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- キャッシュフロー -->
+                    <div class="card results-card">
+                        <div class="card-header">
+                            <h3>キャッシュフロー計算書</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="results-table-container">
+                                <table class="results-table" id="cashflow-table">
+                                    <thead id="cashflow-header">
+                                    </thead>
+                                    <tbody id="cashflow-body">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Tab -->
+            <section id="tab-charts" class="tab-content">
+                <div class="charts-grid">
+                    <div class="card chart-card-large">
+                        <div class="card-header">
+                            <h3>売上推移（15年間）</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="revenue-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card chart-card-large">
+                        <div class="card-header">
+                            <h3>利益推移（15年間）</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="profit-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card chart-card-large">
+                        <div class="card-header">
+                            <h3>キャッシュ残高推移（15年間）</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="cash-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card chart-card-large">
+                        <div class="card-header">
+                            <h3>借入残高推移（15年間）</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="loan-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card chart-card-large">
+                        <div class="card-header">
+                            <h3>費用構成（初年度）</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="expense-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card chart-card-large">
+                        <div class="card-header">
+                            <h3>投資内訳</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="investment-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>歯科開業事業計画書作成ツール &copy; 2026</p>
+            <p class="disclaimer">本ツールは事業計画の参考資料作成を目的としています。実際の融資申請には金融機関・専門家への相談が必要です。</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
